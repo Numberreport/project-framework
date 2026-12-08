@@ -1,3 +1,4 @@
+<!-- project-framework:start -->
 # 项目规则
 
 把复杂的事情简单化，把简单的事情流程化。
@@ -9,11 +10,11 @@
 每个模块包含四部分：
 
 - `README.md`：固定五个二级标题（`职责`、`输入`、`输出`、`处理流程`、`没完成时`），对外接口用 `interfaces` JSON 块写在「输入」「输出」中。
-- `module.json`：模块登记表（正文即本体时 `implementation` 填 `README.md`；可选 `processor`、`verify`、`guidance`）。
+- `module.json`：模块登记表（正文即本体时 `implementation` 填 `README.md`；可选 `processor`、`verify`、`verifyTimeoutMs`、`guidance`）。
 - 本体：代码或 AI 提示词，配置项用 JSON 与本体分开。
 - `VALIDATION.md`：输出合格的检查标准。
 
-连线写在 `connections.json`（含 `from`、`to`、`info`，可选 `when`、`kind`；有反馈回路时必填 `stop`）。根目录新增文件或目录须在根 `module.json` 的 `rootFiles` 中登记，**不得登记密钥**。
+连线写在 `connections.json`（含 `from`、`to`、`info`，可选 `when`、`kind`；有反馈回路时必填 `stop`）。根目录新增文件或目录须在根 `module.json` 的 `rootFiles` 中登记，**不得登记密钥**；需跳过运行产出或外部导入目录的文档与链接检查时，可在根 `module.json` 的 `checkIgnore` 中填写相对路径。
 
 ## 常用命令与对话触发
 
@@ -42,3 +43,6 @@
 ## 运行与存档
 
 每次任务在 `workspace/<任务名>/` 独立保存最新状态与产物，`workspace/` 不进版本管理。中断或出错后先核对存档与已产生的外部操作再继续；存档缺失或损坏时停下说明，不猜测进度。
+<!-- project-framework:end -->
+
+<!-- 项目专属规则请写在下方，pf sync 只更新上方标记内的框架规则，不覆盖专属内容。 -->

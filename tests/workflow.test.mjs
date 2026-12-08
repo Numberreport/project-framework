@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -237,4 +237,25 @@ test('未连接的辅助组合开启确认，不应阻止当前业务入口运�
   writeFileSync(join(dir,'README.md'),doc([],[]));
   json(join(dir,'connections.json'),{connections:[]});
   assert.equal((await runProject(root,{text:'x'})).outputs.result,'xAB');
+}));
+
+test('项目目录位于符号链接下时任务目录校验通过，越界软链接仍被拒绝',()=>fixture(async root=>{
+  settings(root);
+  const aliasBase=mkdtempSync(join(tmpdir(),'framework-alias-'));
+  const outside=join(aliasBase,'outside');
+  const linkRoot=join(aliasBase,'linked-project');
+  try {
+    mkdirSync(outside,{recursive:true});
+    symlinkSync(root,linkRoot,'junction');
+    // 通过软链接前缀传入尚未创建的 workspace/task（模拟 macOS /var -> /private/var）
+    const first=await runProject(linkRoot,{text:'x'},{taskDirectory:join(linkRoot,'workspace','via-link')});
+    assert.equal(first.status,'waiting');
+    const done=await runProject(linkRoot,{text:'x'},{taskDirectory:join(linkRoot,'workspace','via-link'),resume:true,decision:approve(first.pending)});
+    assert.equal(done.outputs.result,'xAB');
+    // 指向项目外的越界软链接必须拒绝
+    symlinkSync(outside,join(root,'workspace','escape'),'junction');
+    await assert.rejects(runProject(root,{text:'x'},{taskDirectory:join(root,'workspace','escape','task')}),/workspace\/ 下|链接越界/);
+  } finally {
+    rmSync(aliasBase,{recursive:true,force:true});
+  }
 }));

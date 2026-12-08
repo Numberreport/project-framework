@@ -70,12 +70,16 @@ async function main() {
     for (const p of result.added) console.log(`+ ${verb}新增：${p}`);
     for (const p of result.updated) console.log(`~ ${verb}更新：${p}`);
     for (const p of result.preserved) console.log(`= 已保留本地配置：${p}`);
+    for (const p of result.skipped) console.log(`! 已跳过（缺少受管区块标记，避免覆盖项目专属规则）：${p}`);
     if (!result.added.length && !result.updated.length) {
       console.log('框架受管文件已是最新，无需更新。');
     } else if (dryRun) {
       console.log(`预览完成：待新增 ${result.added.length} 项，待更新 ${result.updated.length} 项（未修改文件；确认后去掉 --dry-run 执行）。`);
     } else {
       console.log(`同步完成：新增 ${result.added.length} 项，更新 ${result.updated.length} 项。下一步：运行 pf check 验证结构。`);
+    }
+    if (result.skipped.length) {
+      console.log('提示：如需让 pf sync 自动更新跳过的规则文件，请用 <!-- project-framework:start --> 和 <!-- project-framework:end --> 包裹框架区块，项目专属规则写在标记外。');
     }
     return;
   }

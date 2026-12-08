@@ -428,3 +428,32 @@ test('文档本地链接锚点不存在时拒绝，存在时通过', () => fixtu
   const r = run(p);
   assert.equal(r.code, 0, r.text);
 }));
+
+test('验收脚本超时明确提示超时（即使已有标准输出），且支持 verifyTimeoutMs 校验', () => fixture(p => {
+  edit(p, leaf + '/module.json', d => { d.verify = 'verify.mjs'; d.verifyTimeoutMs = 0; });
+  writeFileSync(join(p, leaf, 'verify.mjs'), 'process.exit(0);');
+  bad(p, /verifyTimeoutMs 须为正整数毫秒/);
+
+  edit(p, leaf + '/module.json', d => { d.verify = 'verify.mjs'; d.verifyTimeoutMs = 150; });
+  writeFileSync(join(p, leaf, 'verify.mjs'), 'console.log("已跑完部分测试"); setTimeout(() => {}, 5000);');
+  const r = run(p, ['--verify']);
+  assert.notEqual(r.code, 0, r.text);
+  assert.match(r.text, /验收脚本超时（超过 150ms）/);
+  assert.match(r.text, /已跑完部分测试/);
+}));
+
+test('checkIgnore 可跳过运行产出目录的文档与链接检查，构建目录默认跳过', () => fixture(p => {
+  mkdirSync(join(p, 'dist'), { recursive: true });
+  writeFileSync(join(p, 'dist/generated.md'), '### 构建产出的无一级标题文档\n');
+  mkdirSync(join(p, 'outputs/nested'), { recursive: true });
+  writeFileSync(join(p, 'outputs/nested/raw.md'), '### 无一级标题且有 [断链](missing.md)\n');
+  edit(p, 'module.json', m => { m.rootFiles = ['outputs']; });
+  bad(p, /一级标题.*outputs\/nested\/raw\.md/);
+
+  edit(p, 'module.json', m => { m.checkIgnore = ['outputs']; });
+  const ok = run(p);
+  assert.equal(ok.code, 0, ok.text);
+
+  edit(p, 'module.json', m => { m.checkIgnore = ['../outside']; });
+  bad(p, /checkIgnore 项须为项目内的相对路径/);
+}));
