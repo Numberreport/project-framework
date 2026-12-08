@@ -12,7 +12,8 @@
     "./check": "./lib/check.mjs",
     "./run": "./lib/run.mjs",
     "./workflow": "./lib/workflow.mjs",
-    "./canvas": "./lib/canvas/canvas.mjs"
+    "./canvas": "./lib/canvas/canvas.mjs",
+    "./sync": "./lib/sync.mjs"
   },
   "engines": {
     "node": ">=18"

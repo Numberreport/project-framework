@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { checkProject } from '../lib/check.mjs';
 import { executionPlan, runProject } from '../lib/run.mjs';
 import { createCanvas } from '../lib/canvas/canvas.mjs';
+import { syncProject } from '../lib/sync.mjs';
 
 const pkgRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const templateDir = join(pkgRoot, 'template');
@@ -13,6 +14,7 @@ const HELP = `project-framework (pf) 命令行工具
 
 用法：
   pf init [目标目录]                  初始化新项目（默认当前目录）
+  pf sync [目录] [--dry-run]          同步最新模板的规则与内置辅助模块
   pf check [目录] [--verify] [--tree] 检查项目结构、链接与文档层级
   pf plan [目录]                      输出正式执行计划 JSON
   pf run <输入.json> [目录]           按正式连接运行原生程序项目
@@ -57,6 +59,24 @@ async function main() {
     cpSync(templateDir, target, { recursive: true });
     console.log('已初始化项目到：' + target);
     console.log('下一步：在项目目录运行 pf check 验证结构。');
+    return;
+  }
+
+  if (command === 'sync') {
+    const target = resolve(positional[0] || process.cwd());
+    const dryRun = flags.has('--dry-run');
+    const result = syncProject(target, { templateDir, dryRun });
+    const verb = dryRun ? '将' : '已';
+    for (const p of result.added) console.log(`+ ${verb}新增：${p}`);
+    for (const p of result.updated) console.log(`~ ${verb}更新：${p}`);
+    for (const p of result.preserved) console.log(`= 已保留本地配置：${p}`);
+    if (!result.added.length && !result.updated.length) {
+      console.log('框架受管文件已是最新，无需更新。');
+    } else if (dryRun) {
+      console.log(`预览完成：待新增 ${result.added.length} 项，待更新 ${result.updated.length} 项（未修改文件；确认后去掉 --dry-run 执行）。`);
+    } else {
+      console.log(`同步完成：新增 ${result.added.length} 项，更新 ${result.updated.length} 项。下一步：运行 pf check 验证结构。`);
+    }
     return;
   }
 

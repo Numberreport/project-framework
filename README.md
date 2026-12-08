@@ -20,6 +20,7 @@ npm link
 ```bash
 pf init my-project        # 用精简骨架初始化新项目
 cd my-project && git init
+pf sync --dry-run         # 预览待同步的框架规则与内置模块（去掉 --dry-run 执行同步）
 pf check                  # 检查结构、连接、本地链接与文档标题层级
 pf check --verify         # 结构检查 + 运行各模块 verify 验收脚本
 pf check --tree           # 打印模块清单

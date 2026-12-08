@@ -379,7 +379,7 @@ test('文档一级标题缺失、重复或标题跳级不能通过', () => fixtu
   bad(p, /有且仅有一个一级标题/);
   writeFileSync(join(p, 'AGENTS.md'), '# 标题一\n\n### 跳级标题\n\n内容。\n');
   bad(p, /标题跳级/);
-  writeFileSync(join(p, 'AGENTS.md'), '# 标题一\n\n```md\n# 示例标题\n### 示例跳级\n```\n\n## 正常二级\n\n内容。\n');
+  writeFileSync(join(p, 'AGENTS.md'), '# 标题一\n\n```md\n# 示例标题\n### 示例跳级\n```\n\n## 流程引导\n\n内容。\n');
   const r = run(p);
   assert.equal(r.code, 0, r.text);
 }));
@@ -402,4 +402,29 @@ test('隐藏目录里的模块登记也不能漏查', () => fixture(p => {
   mkdirSync(join(p, '.custom', 'hidden'), { recursive: true });
   writeFileSync(join(p, '.custom', 'hidden', 'module.json'), '{}');
   bad(p, /模块未纳入正式 modules/);
+}));
+
+for (const secret of ['credentials.json', 'secrets.json', 'server.key', 'cert.pem', 'id_rsa', 'id_ed25519']) {
+  test('根文件登记拒绝密钥或凭据文件 ' + secret, () => fixture(p => {
+    writeFileSync(join(p, secret), 'secret');
+    edit(p, 'module.json', m => m.rootFiles = [secret]);
+    bad(p, /rootFiles 不得登记密钥或凭据文件/);
+  }));
+}
+
+test('模块内其他 Markdown 文件也检查标题层级', () => fixture(p => {
+  mkdirSync(join(p, leaf, 'implementation'), { recursive: true });
+  writeFileSync(join(p, leaf, 'implementation/prompt.md'), '# 提示词\n\n### 跳级标题\n\n内容。\n');
+  bad(p, /标题跳级.*prompt\.md/);
+  writeFileSync(join(p, leaf, 'implementation/prompt.md'), '# 提示词\n\n## 正常二级\n\n内容。\n');
+  const r = run(p);
+  assert.equal(r.code, 0, r.text);
+}));
+
+test('文档本地链接锚点不存在时拒绝，存在时通过', () => fixture(p => {
+  writeFileSync(join(p, leaf, 'README.md'), README + '\n参考 [规则](../../AGENTS.md#不存在的章节)。\n');
+  bad(p, /文档链接锚点不存在/);
+  writeFileSync(join(p, leaf, 'README.md'), README + '\n参考 [规则](../../AGENTS.md#流程引导)。\n');
+  const r = run(p);
+  assert.equal(r.code, 0, r.text);
 }));
