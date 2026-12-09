@@ -1,8 +1,6 @@
 # project-framework
 
-人与 AI 协作的轻量项目框架与命令行工具：把复杂的事情简单化，把简单的事情流程化。
-
-核心思路是**引擎与业务分离**：框架引擎（检查、调度、断点恢复、画布）作为独立工具运行，业务项目只保留自己的模块、连接和精简规则，不再复制粘贴数千行框架代码。
+人与 AI 协作的轻量项目框架与命令行工具：把复杂的事情简单化，把简单的事情流程化。核心是**引擎与业务分离**：检查、调度、恢复、画布独立运行，业务项目只保留模块、连接与精简规则。
 
 ## 1 安装与使用
 
@@ -33,11 +31,13 @@ pf canvas                 # 打开本地画布（查看结构或在草稿中试�
 
 ## 2 仓库结构
 
-- `bin/pf.mjs`：统一命令行入口。
-- `lib/`：独立框架引擎（`structure.mjs`、`check.mjs`、`run.mjs`、`workflow.mjs`、`canvas/`）。
-- `template/`：新项目骨架，仅包含规则文件、空骨架以及三个内置协作模块（项目自检、流程引导、框架反馈）。
-- `examples/`：参考示例（如 AI 本体结构示例 `examples/ai_example/`）。
-- `tests/`：框架自身的自动化测试，运行 `npm test`。
+| 目录或文件 | 用途 |
+| --- | --- |
+| `bin/pf.mjs` | 统一命令行入口 |
+| `lib/` | 独立框架引擎（`structure.mjs`、`check.mjs`、`run.mjs`、`workflow.mjs`、`canvas/`） |
+| `template/` | 新项目骨架（规则、空骨架及项目自检、流程引导、框架反馈三个内置模块） |
+| `examples/` | 参考示例（如 AI 本体示例 `examples/ai_example/`） |
+| `tests/` | 框架自动化测试，运行 `npm test` |
 
 ## 3 程序接入执行与流程引导
 
@@ -58,10 +58,10 @@ const result = await runProject(projectDir, inputs, {
 });
 ```
 
-### 3.2 确认、条件与保护机制
+### 3.2 确认与恢复
 
-- **确认与恢复**：在组合的 `module.json` 中设置 `"guidance": { "mode": "key", "checkpoints": ["成员id"] }`（`mode` 可选 `none`/`key`/`all`）。运行到确认点会返回 `{ status: 'waiting', pending }`；收到用户明确同意或修改后，带 `resume: true` 和 `decision: { action: 'approve' | 'revise', token, inputs? }` 恢复。
-- **条件与回路**：连线含 `when` 时传入 `evaluateWhen`；存在反馈回路时在 `connections.json` 写 `stop` 并传入 `shouldStop`。
-- **版本保护**：每次接力前后自动校验正式文件版本，中途文件变化立即停止传递结果。
+在组合 `module.json` 配 `"guidance"`（`mode` 为 `none`/`key`/`all` 及 `checkpoints`）。到达确认点返 `{ status: 'waiting', pending }`；获决定后带 `resume: true` 与 `decision`（`approve`/`revise`、`token`、可选 `inputs`）恢复。
 
-画布详细用法见 [画布说明](lib/canvas/README.md)。
+### 3.3 条件、回路与版本保护
+
+连线含 `when` 时传入 `evaluateWhen`；存在反馈回路时在 `connections.json` 写 `stop` 并传入 `shouldStop`。每次接力前后自动校验正式文件版本，中途变化立即停止。画布用法见[画布说明](lib/canvas/README.md)。

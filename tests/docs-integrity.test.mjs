@@ -80,7 +80,7 @@ test('仓库全部 Markdown 文档标题层级规范且无失效本地链接或�
     }
     for (const sec of sectionLengths(raw)) {
       if (sec.length > MAX_SECTION_LENGTH) {
-        errors.push(`章节直属正文超出 ${MAX_SECTION_LENGTH} 字（「${sec.title}」有 ${sec.length} 字）：${rel}:${sec.line}`);
+        errors.push(`章节直属正文显示宽度超出 ${MAX_SECTION_LENGTH}（「${sec.title}」宽度为 ${sec.length}）：${rel}:${sec.line}`);
       }
     }
 

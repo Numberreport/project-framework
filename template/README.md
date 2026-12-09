@@ -26,11 +26,13 @@
 
 ## 4 处理流程
 
-项目规则与对话触发见 [AGENTS.md](AGENTS.md)。模板自带三个独立辅助模块，均不占用项目主连线，需要时直接调用：
+项目规则与对话触发见 [AGENTS.md](AGENTS.md)。模板自带三个独立辅助模块，不占主连线，按需调用：
 
-- [项目自检](modules/project_check/README.md)：先跑 `pf check`，再查口径一致、文档可读（含精简啰嗦表达）和整体衔接。
-- [流程引导](modules/workflow_guidance/README.md)：在暂停确认点向用户展示成果并整理决定。
-- [框架反馈](modules/framework_feedback/README.md)：将通用框架问题整理为可公开的 GitHub Issue。
+| 内置模块 | 作用 |
+| --- | --- |
+| [项目自检](modules/project_check/README.md) | 跑 `pf check` 并查口径一致、文档可读与整体衔接 |
+| [流程引导](modules/workflow_guidance/README.md) | 在暂停确认点向用户展示成果并整理决定 |
+| [框架反馈](modules/framework_feedback/README.md) | 将通用框架问题整理为可公开的 GitHub Issue |
 
 ## 5 没完成时
 

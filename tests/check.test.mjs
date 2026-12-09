@@ -487,23 +487,24 @@ test('全项目 Markdown 章节统一要求分层连续编号，缺编号、错�
   bad(p, /章节编号层级与标题级别不一致/);
 }));
 
-test('文档每节直属正文超过 150 字报错，拆分子标题或剔除代码块/表格后通过', () => fixture(p => {
+test('文档每节直属正文显示宽度超过 200 报错，拆分子标题或剔除代码块/表格后通过', () => fixture(p => {
   mkdirSync(join(p, leaf, 'implementation'), { recursive: true });
   const doc = join(p, leaf, 'implementation/long.md');
-  const body151 = '测'.repeat(151);
+  const body202 = '测'.repeat(101);
 
-  // 单节超限（151 字）拒绝
-  writeFileSync(doc, `# 长文档\n\n## 1 正文\n\n${body151}\n`);
-  bad(p, /章节直属正文超出 150 字.*151 字/);
+  // 单节超限（101 个汉字 = 202 宽度）拒绝
+  writeFileSync(doc, `# 长文档\n\n## 1 正文\n\n${body202}\n`);
+  bad(p, /章节直属正文显示宽度超出 200.*宽度为 202/);
 
-  // 拆分为两个子节后各自 ≤ 150 字通过
-  writeFileSync(doc, `# 长文档\n\n## 1 正文\n\n### 1.1 前半\n\n${'测'.repeat(80)}\n\n### 1.2 后半\n\n${'测'.repeat(71)}\n`);
+  // 拆分为两个子节后各自 ≤ 200 宽度通过
+  writeFileSync(doc, `# 长文档\n\n## 1 正文\n\n### 1.1 前半\n\n${'测'.repeat(60)}\n\n### 1.2 后半\n\n${'测'.repeat(41)}\n`);
   assert.equal(run(p).code, 0);
 
-  // 代码块、表格、图片、链接 URL 和标点不计入正文长度，英文单词按词计数
+  // 代码块、表格、图片、链接 URL 不计入显示宽度；中文与全角算 2，英文/数字/半角标点算 1
   const bigCode = '```js\n' + 'const x = 1;\n'.repeat(200) + '```\n';
-  const bigTable = '| 列一 | 列二 |\n| --- | --- |\n' + '| 表格内容不计字数 | 表格内容不计字数 |\n'.repeat(50);
-  writeFileSync(doc, `# 混合文档\n\n## 1 说明\n\n${'测'.repeat(145)}，。！？[链接](https://example.com/${'a'.repeat(200)}) ![图](https://example.com/img.png) alpha-beta foo_bar 123\n\n${bigCode}\n${bigTable}`);
+  const bigTable = '| 列一 | 列二 |\n| --- | --- |\n' + '| 表格内容不计宽度 | 表格内容不计宽度 |\n'.repeat(50);
+  // 80*2 + 4*2(，。！？) + 2*2(链接) + 20(alpha-betafoo_bar123) = 192 <= 200
+  writeFileSync(doc, `# 混合文档\n\n## 1 说明\n\n${'测'.repeat(80)}，。！？[链接](https://example.com/${'a'.repeat(200)}) ![图](https://example.com/img.png) alpha-beta foo_bar 123\n\n${bigCode}\n${bigTable}`);
   const mixed = run(p);
   assert.equal(mixed.code, 0, mixed.text);
 }));

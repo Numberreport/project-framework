@@ -4,9 +4,7 @@
 
 ## 1 职责
 
-把使用框架时发现的通用问题整理成可公开的 GitHub Issue 反馈给框架仓库；项目自身功能问题归该项目处理。
-
-用法：对话中说“反馈框架问题”，或用[反馈表单](https://github.com/Numberreport/project-framework/issues/new?template=framework-feedback.yml)。由当前智能体通过已登录的 GitHub 工具执行，不内置账号、密钥或自动上报程序。
+将框架通用问题整理为可公开 GitHub Issue 反馈给框架仓库；项目自身问题归该项目。对话说“反馈框架问题”或用[反馈表单](https://github.com/Numberreport/project-framework/issues/new?template=framework-feedback.yml)触发，由当前智能体用已登录 GitHub 工具执行，不内置账号或自动上报。
 
 ## 2 输入
 
@@ -18,14 +16,14 @@
 
 ## 3 输出
 
-交付 result（以下之一）：
+交付 result（以下之一）；正文统一五项：遇到的情况、问题位置、修改建议、影响文件、是否临时变通。
 
-- **已提交**：Issue 链接。
-- **已有反馈**：对应 Issue 链接与一句说明。
-- **待确认**：待公开的标题和正文（仅在当前对话展示，不另存为项目文件），等用户确认。
-- **没做成时**：说明原因与当前状态。
-
-正文统一五项：遇到的情况、问题在框架哪处、建议怎么改、影响哪些文件、是否已临时变通。
+| 状态 | 交付内容 |
+| --- | --- |
+| 已提交 | Issue 链接 |
+| 已有反馈 | 对应 Issue 链接与一句说明 |
+| 待确认 | 待公开标题与正文（仅在当前对话展示，不存文件），等用户确认 |
+| 没做成时 | 原因与当前状态 |
 
 ```interfaces
 [{ "name": "result", "description": "反馈处理结果：链接、草稿或原因" }]
