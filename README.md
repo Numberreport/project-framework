@@ -4,7 +4,9 @@
 
 核心思路是**引擎与业务分离**：框架引擎（检查、调度、断点恢复、画布）作为独立工具运行，业务项目只保留自己的模块、连接和精简规则，不再复制粘贴数千行框架代码。
 
-## 安装与使用
+## 1 安装与使用
+
+### 1.1 安装
 
 需要 Node.js 18+，零外部依赖。
 
@@ -15,7 +17,7 @@ npm link
 
 也可以不安装，直接运行 `node <本仓库路径>/bin/pf.mjs <命令>`。
 
-### 常用命令
+### 1.2 常用命令
 
 ```bash
 pf init my-project        # 用精简骨架初始化新项目
@@ -29,7 +31,7 @@ pf run input.json         # 按正式连接运行原生程序项目
 pf canvas                 # 打开本地画布（查看结构或在草稿中试改）
 ```
 
-## 仓库结构
+## 2 仓库结构
 
 - `bin/pf.mjs`：统一命令行入口。
 - `lib/`：独立框架引擎（`structure.mjs`、`check.mjs`、`run.mjs`、`workflow.mjs`、`canvas/`）。
@@ -37,7 +39,9 @@ pf canvas                 # 打开本地画布（查看结构或在草稿中试�
 - `examples/`：参考示例（如 AI 本体结构示例 `examples/ai_example/`）。
 - `tests/`：框架自身的自动化测试，运行 `npm test`。
 
-## 程序接入执行与流程引导
+## 3 程序接入执行与流程引导
+
+### 3.1 调度示例
 
 在代码或智能体宿主中，可直接引入本包进行统一调度（原生 `.mjs` 程序模块自动在独立 Worker 中运行；AI 模块通过 `executeAI` 接入，框架不内置模型账号）：
 
@@ -53,6 +57,8 @@ const result = await runProject(projectDir, inputs, {
   },
 });
 ```
+
+### 3.2 确认、条件与保护机制
 
 - **确认与恢复**：在组合的 `module.json` 中设置 `"guidance": { "mode": "key", "checkpoints": ["成员id"] }`（`mode` 可选 `none`/`key`/`all`）。运行到确认点会返回 `{ status: 'waiting', pending }`；收到用户明确同意或修改后，带 `resume: true` 和 `decision: { action: 'approve' | 'revise', token, inputs? }` 恢复。
 - **条件与回路**：连线含 `when` 时传入 `evaluateWhen`；存在反馈回路时在 `connections.json` 写 `stop` 并传入 `shouldStop`。

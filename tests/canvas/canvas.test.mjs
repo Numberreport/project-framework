@@ -45,16 +45,16 @@ finally { server.closeAllConnections?.(); server.close(); }
 
 // 模板不带示例模块；每个用例先建两个最小模块和连好它们，界面才有东西可看。
 // 模块写 README（四段，接口分两条）和 VALIDATION.md。
-const README = '# 模块\n\n## 职责\n\n处理一段文字，交给下一个模块。\n\n' +
-  '## 输入\n\n接收 text：待处理的文字。\n\n```interfaces\n[{ "name": "text", "description": "待处理的文字" }]\n```\n\n' +
-  '## 输出\n\n交付 text：处理后的文字。\n\n```interfaces\n[{ "name": "text", "description": "处理后的文字" }]\n```\n\n' +
-  '## 处理流程\n\n1. 读取输入，处理一次，交出结果。\n\n## 没完成时\n\n缺材料就停下来问，说清卡在哪。\n';
+const README = '# 模块\n\n## 1 职责\n\n处理一段文字，交给下一个模块。\n\n' +
+  '## 2 输入\n\n接收 text：待处理的文字。\n\n```interfaces\n[{ "name": "text", "description": "待处理的文字" }]\n```\n\n' +
+  '## 3 输出\n\n交付 text：处理后的文字。\n\n```interfaces\n[{ "name": "text", "description": "处理后的文字" }]\n```\n\n' +
+  '## 4 处理流程\n\n1. 读取输入，处理一次，交出结果。\n\n## 5 没完成时\n\n缺材料就停下来问，说清卡在哪。\n';
 const VALIDATION = '# 检查标准\n\n- 输出非空。\n';
 // 根目录的 README 和模块一样五段齐全，接口分「输入」「输出」两块。
-const ROOT_README = '# 项目\n\n## 职责\n\n把输入经两个模块处理后交回。\n\n' +
-  '## 输入\n\n接收 text：待处理的文字。\n\n```interfaces\n[{ "name": "text", "description": "待处理的文字" }]\n```\n\n' +
-  '## 输出\n\n交付 result：处理结果。\n\n```interfaces\n[{ "name": "result", "description": "处理结果" }]\n```\n\n' +
-  '## 处理流程\n\n先生成，后处理。\n\n## 没完成时\n\n缺材料就停下来问。\n';
+const ROOT_README = '# 项目\n\n## 1 职责\n\n把输入经两个模块处理后交回。\n\n' +
+  '## 2 输入\n\n接收 text：待处理的文字。\n\n```interfaces\n[{ "name": "text", "description": "待处理的文字" }]\n```\n\n' +
+  '## 3 输出\n\n交付 result：处理结果。\n\n```interfaces\n[{ "name": "result", "description": "处理结果" }]\n```\n\n' +
+  '## 4 处理流程\n\n先生成，后处理。\n\n## 5 没完成时\n\n缺材料就停下来问。\n';
 function seed(project) {
   for (const id of ['a', 'b']) {
     const dir = join(project, 'modules', id);
@@ -203,7 +203,7 @@ test('打包：预览不写盘，确认后搬家、生成组合、改链接', ()
   if (done.links.length !== 0) throw Error('不该改链接，实际 ' + JSON.stringify(done.links));
   if (fs.existsSync(pjoin(project, 'modules/a'))) throw Error('旧目录应已移走');
   const readme = fs.readFileSync(pjoin(project, 'modules/flow/modules/b/README.md'), 'utf8');
-  if (!readme.includes('## 输出')) throw Error('内容被改坏了');
+  if (!readme.includes('## 3 输出')) throw Error('内容被改坏了');
   if (!fs.existsSync(pjoin(project, 'modules/flow/modules/a/README.md'))) throw Error('成员应在组合里');
 
   const after = await call('/api/project');
@@ -245,7 +245,7 @@ test('接口改名同步内外连接，冲突不覆盖，保留 README 正文', 
   if (next.error) throw Error(next.error);
   if (next.levels[next.root.id].links[0].to.port !== 'source') throw Error('引用未更新');
   const text = readFileSync(project+'/modules/a/README.md','utf8');
-  if (!text.includes('## 职责') || !text.includes('处理一段文字')) throw Error('正文丢失');
+  if (!text.includes('## 1 职责') || !text.includes('处理一段文字')) throw Error('正文丢失');
   if (!next.levels[next.root.id].members.find(n=>n.id==='a').inputs.some(p=>p.name==='source')) throw Error('接口未读回');
   const stale = await call('/api/settings',{action:'ports',levelId:snap.root.id,nodeId:'a',fileRevisions:snap.fileRevisions,inputs:[],outputs:[]});
   if (!stale.error || readFileSync(project+'/modules/a/README.md','utf8') !== text) throw Error('冲突覆盖');

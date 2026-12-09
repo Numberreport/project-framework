@@ -11,10 +11,10 @@ import { executionPlan, runProject } from '../lib/run.mjs';
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const json = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2));
 const metadata = id => ({ id, name:id, status:'ready', template:{ id:'project-framework', version:'3.0.0' } });
-const doc = (output = 'text') => '# 模块\n\n## 职责\n\n处理材料。\n\n' +
-  '## 输入\n\n```interfaces\n[{"name":"text","description":"待处理材料"}]\n```\n\n' +
-  '## 输出\n\n```interfaces\n[{"name":' + JSON.stringify(output) + ',"description":"处理结果"}]\n```\n\n' +
-  '## 处理流程\n\n处理后交付。\n\n## 没完成时\n\n说明缺项。\n';
+const doc = (output = 'text') => '# 模块\n\n## 1 职责\n\n处理材料。\n\n' +
+  '## 2 输入\n\n```interfaces\n[{"name":"text","description":"待处理材料"}]\n```\n\n' +
+  '## 3 输出\n\n```interfaces\n[{"name":' + JSON.stringify(output) + ',"description":"处理结果"}]\n```\n\n' +
+  '## 4 处理流程\n\n处理后交付。\n\n## 5 没完成时\n\n说明缺项。\n';
 const edge = (from, to, toPort = 'text') => ({ from:{module:from,port:'text'}, to:{module:to,port:toPort}, info:'材料' });
 
 async function fixture(fn) {
@@ -58,8 +58,8 @@ function compiledEntry(root, directory) {
 
 const markdownCases = [
   ['制表符标题', text => text.replaceAll('## ','##\t')],
-  ['围栏中的伪标题', text => text.replace('## 输入', '~~~markdown\n## 输入\n~~~\n\n## 输入\n\n```markdown\n## 输出\n```')],
-  ['注释中的伪标题', text => text.replace('## 输入', '<!--\n## 输入\n-->\n\n## 输入\n\n<!--\n## 输出\n-->')],
+  ['围栏中的伪标题', text => text.replace('## 2 输入', '~~~markdown\n## 2 输入\n~~~\n\n## 2 输入\n\n```markdown\n## 3 输出\n```')],
+  ['注释中的伪标题', text => text.replace('## 2 输入', '<!--\n## 2 输入\n-->\n\n## 2 输入\n\n<!--\n## 3 输出\n-->')],
 ];
 for (const [name, rewrite] of markdownCases) {
   test(name + '在结构检查、共用读取和实际执行中保持一致',()=>fixture(async root=>{

@@ -13,17 +13,17 @@ const leaf = 'modules/a';
 
 // 模板不带示例模块，每个用例先建两个最小模块和连好它们。
 // 模块写 README（四段，接口分两条）和 VALIDATION.md。
-const README = '# 模块\n\n## 职责\n\n处理一段文字，交给下一个模块。\n\n' +
-  '## 输入\n\n接收 text：待处理的文字。\n\n```interfaces\n[{ "name": "text", "description": "待处理的文字" }]\n```\n\n' +
-  '## 输出\n\n交付 text：处理后的文字。\n\n```interfaces\n[{ "name": "text", "description": "处理后的文字" }]\n```\n\n' +
-  '## 处理流程\n\n1. 读取输入，处理一次，交出结果。\n\n' +
-  '## 没完成时\n\n缺材料就停下来问，说清卡在哪。\n';
+const README = '# 模块\n\n## 1 职责\n\n处理一段文字，交给下一个模块。\n\n' +
+  '## 2 输入\n\n接收 text：待处理的文字。\n\n```interfaces\n[{ "name": "text", "description": "待处理的文字" }]\n```\n\n' +
+  '## 3 输出\n\n交付 text：处理后的文字。\n\n```interfaces\n[{ "name": "text", "description": "处理后的文字" }]\n```\n\n' +
+  '## 4 处理流程\n\n1. 读取输入，处理一次，交出结果。\n\n' +
+  '## 5 没完成时\n\n缺材料就停下来问，说清卡在哪。\n';
 const VALIDATION = '# 检查标准\n\n- 输出非空。\n';
 // 根目录的 README 按五段写，接口放在「输入」「输出」里，和模块一样。
-const ROOT_README = '# 项目\n\n## 职责\n\n把输入经两个模块处理后交回。\n\n' +
-  '## 输入\n\n接收 text：待处理的文字。\n\n```interfaces\n[{ "name": "text", "description": "待处理的文字" }]\n```\n\n' +
-  '## 输出\n\n交付 result：处理结果。\n\n```interfaces\n[{ "name": "result", "description": "处理结果" }]\n```\n\n' +
-  '## 处理流程\n\n先生成，后处理。\n\n## 没完成时\n\n缺材料就停下来问。\n';
+const ROOT_README = '# 项目\n\n## 1 职责\n\n把输入经两个模块处理后交回。\n\n' +
+  '## 2 输入\n\n接收 text：待处理的文字。\n\n```interfaces\n[{ "name": "text", "description": "待处理的文字" }]\n```\n\n' +
+  '## 3 输出\n\n交付 result：处理结果。\n\n```interfaces\n[{ "name": "result", "description": "处理结果" }]\n```\n\n' +
+  '## 4 处理流程\n\n先生成，后处理。\n\n## 5 没完成时\n\n缺材料就停下来问。\n';
 const FILES = { 'README.md': README, 'VALIDATION.md': VALIDATION };
 const addModule = (p, id, name, extra = {}) => {
   const dir = join(p, 'modules', id);
@@ -98,13 +98,13 @@ test('缺检查标准文件', () => fixture(p => {
 
 test('README 缺一段', () => fixture(p => {
   const path = join(p, leaf, 'README.md');
-  writeFileSync(path, readFileSync(path, 'utf8').split('## 输出')[0] + '## 处理流程\n\n一次。\n');
+  writeFileSync(path, readFileSync(path, 'utf8').split('## 3 输出')[0] + '## 4 处理流程\n\n一次。\n');
   bad(p, /README 缺标题「输出」/);
 }));
 
 test('输入里写了两块接口', () => fixture(p => {
   const path = join(p, leaf, 'README.md');
-  writeFileSync(path, readFileSync(path, 'utf8').replace('## 输出', '```interfaces\n[{ "name": "x", "description": "多写一块" }]\n```\n\n## 输出'));
+  writeFileSync(path, readFileSync(path, 'utf8').replace('## 3 输出', '```interfaces\n[{ "name": "x", "description": "多写一块" }]\n```\n\n## 3 输出'));
   bad(p, /接口定义只能有一块/);
 }));
 
@@ -354,7 +354,7 @@ test('运行数据中的模块副本不参与正式层级检查', () => fixture(
 }));
 
 test('固定章节不能重复或留空', () => fixture(p => {
-  writeFileSync(join(p, leaf, 'README.md'), README + '\n## 职责\n\n重复。\n');
+  writeFileSync(join(p, leaf, 'README.md'), README + '\n## 6 职责\n\n重复。\n');
   bad(p, /固定标题重复/);
   writeFileSync(join(p, leaf, 'README.md'), README.replace('处理一段文字，交给下一个模块。', ''));
   bad(p, /章节为空/);
@@ -379,14 +379,14 @@ test('文档一级标题缺失、重复或标题跳级不能通过', () => fixtu
   bad(p, /有且仅有一个一级标题/);
   writeFileSync(join(p, 'AGENTS.md'), '# 标题一\n\n### 跳级标题\n\n内容。\n');
   bad(p, /标题跳级/);
-  writeFileSync(join(p, 'AGENTS.md'), '# 标题一\n\n```md\n# 示例标题\n### 示例跳级\n```\n\n## 流程引导\n\n内容。\n');
+  writeFileSync(join(p, 'AGENTS.md'), '# 标题一\n\n```md\n# 示例标题\n### 示例跳级\n```\n\n## 1 核心\n\n## 2 命令\n\n## 3 底线\n\n## 4 流程引导\n\n内容。\n');
   const r = run(p);
   assert.equal(r.code, 0, r.text);
 }));
 
 
 test('制表符固定标题重复也会被发现', () => fixture(p => {
-  writeFileSync(join(p, leaf, 'README.md'), README + '\n##\t职责\n\n重复。\n');
+  writeFileSync(join(p, leaf, 'README.md'), README + '\n##\t6 职责\n\n重复。\n');
   bad(p, /固定标题重复/);
 }));
 
@@ -416,7 +416,7 @@ test('模块内其他 Markdown 文件也检查标题层级', () => fixture(p => 
   mkdirSync(join(p, leaf, 'implementation'), { recursive: true });
   writeFileSync(join(p, leaf, 'implementation/prompt.md'), '# 提示词\n\n### 跳级标题\n\n内容。\n');
   bad(p, /标题跳级.*prompt\.md/);
-  writeFileSync(join(p, leaf, 'implementation/prompt.md'), '# 提示词\n\n## 正常二级\n\n内容。\n');
+  writeFileSync(join(p, leaf, 'implementation/prompt.md'), '# 提示词\n\n## 1 正常二级\n\n内容。\n');
   const r = run(p);
   assert.equal(r.code, 0, r.text);
 }));
@@ -424,7 +424,7 @@ test('模块内其他 Markdown 文件也检查标题层级', () => fixture(p => 
 test('文档本地链接锚点不存在时拒绝，存在时通过', () => fixture(p => {
   writeFileSync(join(p, leaf, 'README.md'), README + '\n参考 [规则](../../AGENTS.md#不存在的章节)。\n');
   bad(p, /文档链接锚点不存在/);
-  writeFileSync(join(p, leaf, 'README.md'), README + '\n参考 [规则](../../AGENTS.md#流程引导)。\n');
+  writeFileSync(join(p, leaf, 'README.md'), README + '\n参考 [规则](../../AGENTS.md#4-流程引导)。\n');
   const r = run(p);
   assert.equal(r.code, 0, r.text);
 }));
@@ -456,4 +456,54 @@ test('checkIgnore 可跳过运行产出目录的文档与链接检查，构建�
 
   edit(p, 'module.json', m => { m.checkIgnore = ['../outside']; });
   bad(p, /checkIgnore 项须为项目内的相对路径/);
+}));
+
+test('全项目 Markdown 章节统一要求分层连续编号，缺编号、错级、跳号或归属错位均拒绝', () => fixture(p => {
+  mkdirSync(join(p, leaf, 'implementation'), { recursive: true });
+  const doc = join(p, leaf, 'implementation/guide.md');
+
+  // 正常分层连续编号
+  writeFileSync(doc, '# 操作规范\n\n## 1 总则\n\n### 1.1 目标\n\n### 1.2 范围\n\n#### 1.2.1 适用对象\n\n## 2 执行\n\n### 2.1 步骤\n\n内容。\n');
+  assert.equal(run(p).code, 0);
+
+  // 无二级章节的短文档直接通过（不强迫硬凑子标题）
+  writeFileSync(doc, '# 简短说明\n\n- 只有要点，没有二级标题。\n');
+  assert.equal(run(p).code, 0);
+
+  // 缺少编号报错
+  writeFileSync(doc, '# 操作规范\n\n## 总则\n\n内容。\n');
+  bad(p, /章节标题须使用分层编号/);
+
+  // 跳号报错
+  writeFileSync(doc, '# 操作规范\n\n## 1 总则\n\n## 3 执行\n\n内容。\n');
+  bad(p, /章节编号不连续或归属不一致.*期望 2/);
+
+  // 归属错位报错
+  writeFileSync(doc, '# 操作规范\n\n## 1 总则\n\n### 2.1 错位\n\n内容。\n');
+  bad(p, /章节编号不连续或归属不一致.*期望 1\.1/);
+
+  // 编号层级与标题级别不一致报错
+  writeFileSync(doc, '# 操作规范\n\n## 1.1 错级\n\n内容。\n');
+  bad(p, /章节编号层级与标题级别不一致/);
+}));
+
+test('文档每节直属正文超过 150 字报错，拆分子标题或剔除代码块/表格后通过', () => fixture(p => {
+  mkdirSync(join(p, leaf, 'implementation'), { recursive: true });
+  const doc = join(p, leaf, 'implementation/long.md');
+  const body151 = '测'.repeat(151);
+
+  // 单节超限（151 字）拒绝
+  writeFileSync(doc, `# 长文档\n\n## 1 正文\n\n${body151}\n`);
+  bad(p, /章节直属正文超出 150 字.*151 字/);
+
+  // 拆分为两个子节后各自 ≤ 150 字通过
+  writeFileSync(doc, `# 长文档\n\n## 1 正文\n\n### 1.1 前半\n\n${'测'.repeat(80)}\n\n### 1.2 后半\n\n${'测'.repeat(71)}\n`);
+  assert.equal(run(p).code, 0);
+
+  // 代码块、表格、图片、链接 URL 和标点不计入正文长度，英文单词按词计数
+  const bigCode = '```js\n' + 'const x = 1;\n'.repeat(200) + '```\n';
+  const bigTable = '| 列一 | 列二 |\n| --- | --- |\n' + '| 表格内容不计字数 | 表格内容不计字数 |\n'.repeat(50);
+  writeFileSync(doc, `# 混合文档\n\n## 1 说明\n\n${'测'.repeat(145)}，。！？[链接](https://example.com/${'a'.repeat(200)}) ![图](https://example.com/img.png) alpha-beta foo_bar 123\n\n${bigCode}\n${bigTable}`);
+  const mixed = run(p);
+  assert.equal(mixed.code, 0, mixed.text);
 }));

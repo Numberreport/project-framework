@@ -23,13 +23,13 @@ test('pf sync --dry-run 只预览不改盘，执行后仅更新框架受管文�
     assert.equal(runCli(['init', project]).code, 0);
 
     // 模拟旧项目：修改业务文件、本地反馈配置、带受管标记的旧版 AGENTS.md（含项目专属规则），并删掉一个内置模块。
-    const customReadme = '# 我的业务项目\n\n## 职责\n\n业务说明。\n\n## 输入\n\n```interfaces\n[]\n```\n\n## 输出\n\n```interfaces\n[]\n```\n\n## 处理流程\n\n业务流程。\n\n## 没完成时\n\n停下说明。\n';
+    const customReadme = '# 我的业务项目\n\n## 1 职责\n\n业务说明。\n\n## 2 输入\n\n```interfaces\n[]\n```\n\n## 3 输出\n\n```interfaces\n[]\n```\n\n## 4 处理流程\n\n业务流程。\n\n## 5 没完成时\n\n停下说明。\n';
     writeFileSync(join(project, 'README.md'), customReadme);
     mkdirSync(join(project, 'modules/biz'), { recursive: true });
     writeFileSync(join(project, 'modules/biz/note.txt'), '业务内容不可覆盖');
     const customCfg = JSON.stringify({ submission_mode: '自动提交', automatic_feedback: true }, null, 2) + '\n';
     writeFileSync(join(project, 'modules/framework_feedback/implementation/config.json'), customCfg);
-    const projectRules = '\n\n## 项目专属规则\n\n部署前必须通知负责人。\n';
+    const projectRules = '\n\n## 6 项目专属规则\n\n部署前必须通知负责人。\n';
     const oldAgents = '<!-- project-framework:start -->\n# 旧规则\n\n旧内容。\n<!-- project-framework:end -->' + projectRules;
     writeFileSync(join(project, 'AGENTS.md'), oldAgents);
     rmSync(join(project, 'modules/project_check'), { recursive: true, force: true });
@@ -48,8 +48,8 @@ test('pf sync --dry-run 只预览不改盘，执行后仅更新框架受管文�
     assert.equal(applied.code, 0, applied.stderr);
     assert.match(applied.stdout, /同步完成/);
     const syncedAgents = readFileSync(join(project, 'AGENTS.md'), 'utf8');
-    assert.match(syncedAgents, /## 核心结构/);
-    assert.match(syncedAgents, /## 项目专属规则\n\n部署前必须通知负责人。/);
+    assert.match(syncedAgents, /## 1 核心结构/);
+    assert.match(syncedAgents, /## 6 项目专属规则\n\n部署前必须通知负责人。/);
     assert.equal(existsSync(join(project, 'modules/project_check/implementation/prompt.md')), true);
 
     // 3. 业务文件与本地反馈配置完整保留
@@ -110,7 +110,7 @@ test('pf check 检测到模板文件落后时仅给出提示不报错，同步�
   const project = join(base, 'app');
   try {
     assert.equal(runCli(['init', project]).code, 0);
-    writeFileSync(join(project, 'AGENTS.md'), '<!-- project-framework:start -->\n# 旧规则\n\n## 流程引导\n\n旧内容。\n<!-- project-framework:end -->\n\n## 项目约定\n\n保留。\n');
+    writeFileSync(join(project, 'AGENTS.md'), '<!-- project-framework:start -->\n# 旧规则\n\n## 1 核心结构\n\n旧。\n\n## 2 常用命令\n\n旧。\n\n## 3 开发底线\n\n旧。\n\n## 4 流程引导\n\n旧内容。\n\n## 5 运行与存档\n\n旧。\n<!-- project-framework:end -->\n\n## 6 项目约定\n\n保留。\n');
 
     const before = runCli(['check'], project);
     assert.equal(before.code, 0, before.stderr);
@@ -121,7 +121,7 @@ test('pf check 检测到模板文件落后时仅给出提示不报错，同步�
     const after = runCli(['check'], project);
     assert.equal(after.code, 0, after.stderr);
     assert.doesNotMatch(after.stdout, /框架模板文件可更新/);
-    assert.match(readFileSync(join(project, 'AGENTS.md'), 'utf8'), /## 项目约定\n\n保留。/);
+    assert.match(readFileSync(join(project, 'AGENTS.md'), 'utf8'), /## 6 项目约定\n\n保留。/);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

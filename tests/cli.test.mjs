@@ -58,10 +58,10 @@ test('pf run 可执行原生程序模块项目', () => {
     writeFileSync(join(modDir, 'module.json'), JSON.stringify({
       id: 'echo', name: '回声', template: { id: 'project-framework', version: '3.0.0' }, status: 'ready', implementation: 'index.mjs',
     }, null, 2));
-    writeFileSync(join(modDir, 'README.md'), '# 回声\n\n## 职责\n\n原样返回并加叹号。\n\n## 输入\n\n```interfaces\n[{"name":"text","description":"文字"}]\n```\n\n## 输出\n\n```interfaces\n[{"name":"text","description":"结果"}]\n```\n\n## 处理流程\n\n运行脚本。\n\n## 没完成时\n\n报错。\n');
+    writeFileSync(join(modDir, 'README.md'), '# 回声\n\n## 1 职责\n\n原样返回并加叹号。\n\n## 2 输入\n\n```interfaces\n[{"name":"text","description":"文字"}]\n```\n\n## 3 输出\n\n```interfaces\n[{"name":"text","description":"结果"}]\n```\n\n## 4 处理流程\n\n运行脚本。\n\n## 5 没完成时\n\n报错。\n');
     writeFileSync(join(modDir, 'VALIDATION.md'), '# 检查标准\n\n- 非空。\n');
     writeFileSync(join(modDir, 'index.mjs'), 'export async function run({ text }) { return { text: text + "!" }; }\n');
-    writeFileSync(join(project, 'README.md'), '# 应用\n\n## 职责\n\n测试运行。\n\n## 输入\n\n```interfaces\n[{"name":"text","description":"文字"}]\n```\n\n## 输出\n\n```interfaces\n[{"name":"result","description":"结果"}]\n```\n\n## 处理流程\n\n调用回声。\n\n## 没完成时\n\n报错。\n');
+    writeFileSync(join(project, 'README.md'), '# 应用\n\n## 1 职责\n\n测试运行。\n\n## 2 输入\n\n```interfaces\n[{"name":"text","description":"文字"}]\n```\n\n## 3 输出\n\n```interfaces\n[{"name":"result","description":"结果"}]\n```\n\n## 4 处理流程\n\n调用回声。\n\n## 5 没完成时\n\n报错。\n');
     writeFileSync(join(project, 'connections.json'), JSON.stringify({
       connections: [
         { from: { module: '$self', port: 'text' }, to: { module: 'echo', port: 'text' }, info: '文字' },

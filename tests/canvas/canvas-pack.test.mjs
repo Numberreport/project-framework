@@ -15,27 +15,27 @@ const edge = (from, to, when) => ({
 });
 const document = (id, root = false) => `# ${id}
 
-## 职责
+## 1 职责
 
 处理文字并交付。
 
-## 输入
+## 2 输入
 
 \`\`\`interfaces
 [{"name":"text","description":"输入文字"}]
 \`\`\`
 
-## 输出
+## 3 输出
 
 \`\`\`interfaces
 [{"name":"${root ? 'result' : 'text'}","description":"处理结果"}]
 \`\`\`
 
-## 处理流程
+## 4 处理流程
 
 按接口处理后交付。
 
-## 没完成时
+## 5 没完成时
 
 缺少材料时停止并说明。
 `;
@@ -157,9 +157,9 @@ test('打包在外部来源的接收接口部分重叠时拒绝写盘', () => fi
 test('打包保留输入输出并要求补齐设计，结构通过后仍不可运行', () => fixture(async root => {
   const tree = readProject(root), plan = planPack(tree, selection);
   const files = combinationFiles(plan);
-  assert.match(files['README.md'], /## 没完成时\s+当前组合为待配置状态，不得运行/);
-  assert.match(files['README.md'], /## 输入\s+以下接口按现有连接整理，尚需核对/);
-  assert.match(files['README.md'], /## 输出\s+以下接口按现有连接整理，尚需核对/);
+  assert.match(files['README.md'], /## 5 没完成时\s+当前组合为待配置状态，不得运行/);
+  assert.match(files['README.md'], /## 2 输入\s+以下接口按现有连接整理，尚需核对/);
+  assert.match(files['README.md'], /## 3 输出\s+以下接口按现有连接整理，尚需核对/);
   assert.match(files['README.md'], /结构与组合设计检查/);
   assert.doesNotMatch(files['README.md'], /收集成员的交付后对外输出/);
   applyPack(tree, plan);
@@ -179,7 +179,7 @@ test('打包保留输入输出并要求补齐设计，结构通过后仍不可�
 
 function linkedFixture(root) {
   const append = (file, text) => writeFileSync(file, readFileSync(file, 'utf8') + '\n' + text + '\n');
-  append(join(root, 'README.md'), '[模块 A](modules/a/README.md#职责)');
+  append(join(root, 'README.md'), '[模块 A](modules/a/README.md#1-职责)');
   append(join(root, 'AGENTS.md'), '[模块 B](modules/b/README.md)');
   append(join(root, 'modules/c/README.md'), '[模块 A](../a/README.md)');
   append(join(root, 'modules/a/README.md'), '[根说明](../../README.md)\n[模块 B](../b/README.md)');
@@ -195,7 +195,7 @@ test('打包同步内外文档的双向引用，保留锚点并排除运行数�
   }
   const tree = readProject(root), result = applyPack(tree, planPack(tree, selection));
   const read = file => readFileSync(join(root, file), 'utf8');
-  assert.match(read('README.md'), /\(modules\/flow\/modules\/a\/README\.md#职责\)/);
+  assert.match(read('README.md'), /\(modules\/flow\/modules\/a\/README\.md#1-职责\)/);
   assert.match(read('AGENTS.md'), /\(modules\/flow\/modules\/b\/README\.md\)/);
   assert.match(read('modules/c/README.md'), /\(\.\.\/flow\/modules\/a\/README\.md\)/);
   assert.match(read('modules/flow/modules/a/README.md'), /\(\.\.\/\.\.\/\.\.\/\.\.\/README\.md\)/);
