@@ -67,3 +67,29 @@ const result = await runProject(projectDir, inputs, {
 ### 3.3 条件、回路与版本保护
 
 连线含 `when` 时传入 `evaluateWhen`；存在反馈回路时在 `connections.json` 写 `stop` 并传入 `shouldStop`。每次接力前后自动校验正式文件版本，中途变化立即停止。画布用法见[画布说明](lib/canvas/README.md)。
+
+### 3.4 组合引用共享模块
+
+在组合的 `connections.json` 登记引用，连线用引用的 `id`。各引用使用各自连线提供的输入。引用可指向项目内任意独立模块。
+
+```json
+{
+  "references": [{ "id": "save_report", "target": "shared_storage" }],
+  "connections": [
+    {
+      "from": { "module": "$self", "port": "report" },
+      "to": { "module": "save_report", "port": "data" },
+      "info": "传入待保存的报告"
+    },
+    {
+      "from": { "module": "save_report", "port": "path" },
+      "to": { "module": "$self", "port": "result" },
+      "info": "交付已保存的报告路径"
+    }
+  ]
+}
+```
+
+#### 3.4.1 标识与执行
+
+引用、实体模块和独立输入输出节点共用唯一标识。执行上下文的 `id` 和 `directory` 指向原模块，`referenceId` 标记本次从哪个引用进入。

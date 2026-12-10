@@ -70,6 +70,33 @@ const edit = (p, file, change) => {
   change(data);
   writeFileSync(path, JSON.stringify(data, null, 2) + '\n');
 };
+
+test('带验收脚本的独立程序模块可用精简文档，共享引用沿用原模块接口', () => fixture(p => {
+  const dir = join(p, leaf);
+  edit(p, 'modules/a/module.json', meta => {
+    meta.processor = 'program';
+    meta.implementation = 'run.mjs';
+    meta.verify = 'verify.mjs';
+  });
+  writeFileSync(join(dir, 'run.mjs'), 'export const run = ({text}) => ({text});');
+  writeFileSync(join(dir, 'verify.mjs'), 'console.log("checked");');
+  writeFileSync(join(dir, 'README.md'), README.replace(/## 4 处理流程[\s\S]*?## 5 没完成时/, '## 4 没完成时'));
+  unlinkSync(join(dir, 'VALIDATION.md'));
+  edit(p, 'connections.json', data => {
+    data.references = [{ id:'shared_a', target:'a' }];
+    data.connections[0].to.module = 'shared_a';
+    data.connections[1].from.module = 'shared_a';
+  });
+  const result = run(p, ['--verify', '--tree']);
+  assert.equal(result.code, 0, result.text);
+  assert.match(result.text, /shared_a（引用 modules\/a）/);
+  assert.match(result.text, /脚本通过 1 项/);
+  edit(p, 'modules/a/module.json', meta => { delete meta.verify; });
+  const missing = run(p);
+  assert.equal(missing.code, 1, missing.text);
+  assert.match(missing.text, /VALIDATION.md/);
+  assert.match(missing.text, /处理流程/);
+}));
 const bad = (p, pattern, args = []) => {
   const result = run(p, args);
   assert.notEqual(result.code, 0, result.text);

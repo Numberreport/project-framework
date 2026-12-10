@@ -255,7 +255,8 @@
 </dialog>
 <dialog id="panel" aria-label="配套文件"></dialog>
 <div id="linkMenu" aria-label="选择连接节点" hidden></div>
-<div id="contextMenu" hidden><button id="addModule">添加通用节点</button><button data-add="input">添加输入节点</button><button data-add="output">添加输出节点</button></div>
+<div id="contextMenu" hidden><button id="addModule">添加通用节点</button><button id="addReference">引用已有模块</button><button data-add="input">添加输入节点</button><button data-add="output">添加输出节点</button></div>
+<dialog id="referenceDialog"><form id="referenceForm"><label>要引用的模块 <select id="referenceTarget" required></select></label><div class="row"><button id="referenceCancel" type="button">取消</button><button class="primary">添加引用</button></div></form></dialog>
 <dialog id="settingsDialog"><h3 id="settingsTitle">节点设置</h3><div id="settingsBody"></div><div class="row"><button id="settingsCancel">取消</button><button id="settingsSave" class="primary">保存设置</button></div></dialog>
 
 <script>
@@ -666,7 +667,7 @@ function render() {
     el.addEventListener('mouseenter', () => highlightNodeEdges(node.id));
     el.addEventListener('mouseleave', () => highlightNodeEdges(null));
     el.innerHTML =
-      '<div class="head"><button data-settings aria-label="' + esc(node.name) + '设置" class="gear">⚙</button>' + esc(node.name) + (node.confirmation ? '<small title="成员交付后等待用户确认"> · 需确认</small>' : '') +
+      '<div class="head">' + (node.reference ? '' : '<button data-settings aria-label="' + esc(node.name) + '设置" class="gear">⚙</button>') + esc(node.name) + (node.reference ? '<small title="' + esc(node.label) + '"> · 引用</small>' : '') + (node.confirmation ? '<small title="成员交付后等待用户确认"> · 需确认</small>' : '') +
         '<small>' + (node.boundary ? (node.type === 'input' ? '组合输入' : '组合输出') : node.type ? '独立' + (node.type === 'input' ? '输入' : '输出') : esc(node.id)) + (node.isCombo ? ' · 双击进入' : node.type ? '' : ' · 双击看文件') + '</small></div>' +
       (node.description ? '<div class="io-description">' + esc(node.description) + '</div>' : '') + '<div class="ports"><div>' + (node.type ? '' : '<small>输入</small>') +
         (node.inputs || []).map(p => '<div class="port"><span class="dot in" data-dot="in" data-id="' + esc(node.boundary ? '$self' : node.id) + '" data-port="' + esc(p.name) + '" title="' + esc(p.description) + '"></span>' + esc(node.type && !node.boundary ? node.name : p.name) + '</div>').join('') +
@@ -675,7 +676,8 @@ function render() {
       '</div></div><div class="node-actions">' + '<button data-files>配套文件</button>' + (node.isCombo ? '<button data-expand>展开内部</button><button data-enter>进入组合</button>' : '') + '</div>';
     board.appendChild(el);
 
-    el.querySelector('[data-settings]').onclick = () => settings(node);
+    const settingsButton = el.querySelector('[data-settings]');
+    if (settingsButton) settingsButton.onclick = () => settings(node);
     if (node.type) el.querySelector('[data-files]').hidden = true;
     el.querySelector('[data-files]').onclick = () => showDocs(node.self ? state.levelId : node.id);
     el.addEventListener('click', e => {
@@ -1420,7 +1422,7 @@ $('settingsSave').onclick = () => {
   for (const level of Object.values(state.data.levels)) for (const edge of level.links) for (const side of ['from','to']) {
     const end = edge[side];
     const internal = level.id === editing.id && end.module === '$self';
-    const external = end.module === editing.id;
+    const external = end.module === editing.id || level.members.some(member => member.id === end.module && member.reference === editing.id);
     const direction = internal ? (side === 'from' ? 'inputs':'outputs') : (side === 'from' ? 'outputs':'inputs');
     if ((internal || external) && deleted[direction].includes(end.port)) affected.push(level.name + '：' + edge.info);
   }
@@ -1430,8 +1432,20 @@ $('settingsSave').onclick = () => {
 $('stage').addEventListener('contextmenu', e => {
   if (!editable || e.target.closest('.node, .edge, button')) return;
   e.preventDefault(); const bounds = $('stage').getBoundingClientRect(), scale = state.positions.$view?.zoom || 1; contextPoint = { x:(e.clientX-bounds.left+$('stage').scrollLeft-(state.positions.$view?.panX || 0))/scale, y:(e.clientY-bounds.top+$('stage').scrollTop-(state.positions.$view?.panY || 0))/scale };
-  $('contextMenu').hidden = false; $('contextMenu').style.left = Math.min(e.clientX,innerWidth-180)+'px'; $('contextMenu').style.top = Math.min(e.clientY,innerHeight-100)+'px';
+  $('addReference').disabled = !state.data.referenceTargets.length;
+  $('contextMenu').hidden = false; $('contextMenu').style.left = Math.min(e.clientX,innerWidth-180)+'px'; $('contextMenu').style.top = Math.min(e.clientY,innerHeight-$('contextMenu').offsetHeight)+'px';
 });
+$('addReference').onclick = () => {
+  $('contextMenu').hidden = true;
+  $('referenceTarget').replaceChildren(...state.data.referenceTargets.map(target => new Option(target.name + '（' + target.label + '）', target.id)));
+  $('referenceDialog').showModal();
+};
+$('referenceCancel').onclick = () => $('referenceDialog').close();
+$('referenceForm').onsubmit = async event => {
+  event.preventDefault();
+  $('referenceDialog').close();
+  await structural({action:'createReference', target:$('referenceTarget').value, position:contextPoint});
+};
 let creatingModule = false;
 $('addModule').onclick = async () => {
   $('contextMenu').hidden = true;

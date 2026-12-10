@@ -107,6 +107,35 @@ test('能读到模块配套文件，读不到模块外', () => withCanvas('doc',
   if (!bad.error) throw Error('不能读到模块外的文件');
 }));
 
+test('共享模块在画布中可引用、连线、打包和移除，原模块只保留一份', () => withCanvas('shared-module', async ({ call, project }) => {
+  const before = await call('/api/project');
+  const root = before.root.id;
+  const first = await call('/api/settings', {action:'createReference', target:'a', levelId:root, fileRevisions:before.fileRevisions});
+  const alias = first.levels[root].members.find(node => node.reference === 'a');
+  if (!alias || alias.label !== 'modules/a') throw Error('画布未显示原模块的引用');
+  const original = await call('/api/doc?id=a&file=README.md');
+  const shared = await call('/api/doc?id=' + alias.id + '&file=README.md');
+  if (original.content !== shared.content || !shared.content) throw Error('引用未读取原模块文件');
+  const rejected = await call('/api/settings', {action:'deleteNodes', nodeIds:['a'], levelId:root, fileRevisions:first.fileRevisions});
+  if (!/仍有引用/.test(rejected.error)) throw Error('应拒绝删除仍被引用的实体模块');
+  const links = first.levels[root].links.map(link => ({
+    ...link,
+    from:{...link.from, module:link.from.module === 'a' ? alias.id : link.from.module},
+    to:{...link.to, module:link.to.module === 'a' ? alias.id : link.to.module},
+  }));
+  const wired = await call('/api/save', {levelId:root, links, revision:first.revisions[root], fileRevisions:first.fileRevisions});
+  if (wired.error) throw Error(wired.error);
+  const packed = await call('/api/pack', {parentId:root, memberIds:[alias.id,'b'], id:'combo', name:'组合', fileRevisions:wired.fileRevisions});
+  if (packed.error) throw Error(packed.error);
+  const after = await call('/api/project');
+  if (!after.levels.combo.members.some(node => node.id === alias.id && node.reference === 'a')) throw Error('打包未移动引用登记');
+  const removed = await call('/api/settings', {action:'deleteNodes', nodeIds:[alias.id], levelId:'combo', fileRevisions:after.fileRevisions});
+  if (removed.error || removed.levels.combo.members.some(node => node.id === alias.id)) throw Error(removed.error || '未移除引用');
+  const {existsSync} = await import('node:fs');
+  const {join} = await import('node:path');
+  if (!existsSync(join(project,'modules','a','module.json'))) throw Error('原模块被搬走或删除');
+}));
+
 test('没有令牌或来自别的站点时拒绝', () => withCanvas('auth', async ({ base, token, plain }) => {
   if ((await plain('/api/project')).status !== 403) throw Error('无令牌应拒绝');
   const foreign = await plain('/api/project', { headers: { 'x-canvas-token': token, Origin: 'http://evil.example' } });

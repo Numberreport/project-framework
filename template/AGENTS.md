@@ -7,11 +7,11 @@
 
 ### 1.1 模块组成
 
-项目由模块组成，根目录也是模块。模块默认平铺 `modules/`；仅多模块接力同任务时建组合（放 `modules/` 与 `connections.json`）。每模块四件套由 `pf check` 校验：
+项目由模块组成，根目录也是模块。模块默认平铺 `modules/`；仅多模块接力同任务时建组合（放 `modules/` 与 `connections.json`）。`pf check` 按模块类型检查配套文件。
 
 | 组成 | 说明 |
 | --- | --- |
-| `README.md` | 固定五节（`1 职责`、`2 输入`、`3 输出`、`4 处理流程`、`5 没完成时`），接口用 `interfaces` JSON 块 |
+| `README.md` | 职责、输入、输出、处理流程、没完成时，依次编号；接口用 `interfaces` JSON 块 |
 | `module.json` | 登记表（正文即本体填 `README.md`；可选 `processor`、`verify`、`verifyTimeoutMs`、`guidance`） |
 | 本体 | 代码或 AI 提示词，配置用 JSON 与本体分开 |
 | `VALIDATION.md` | 输出合格的检查标准 |
@@ -19,6 +19,18 @@
 ### 1.2 连接与根目录登记
 
 连线写 `connections.json`（含 `from`、`to`、`info`，可选 `when`、`kind`；反馈回路必填 `stop`）。根目录新增项须登记在根 `module.json` 的 `rootFiles`，**不得登记密钥**；跳过产出目录检查填 `checkIgnore`。
+
+### 1.3 模块粒度与文档
+
+纯程序按业务能力拆分，同一对象的增删改查可归在一个模块。独立模块声明 `processor: "program"` 并登记 `verify` 后，可省略「处理流程」和 `VALIDATION.md`。
+
+### 1.4 共享模块
+
+在组合的 `connections.json` 用 `references` 登记共享模块。每项的 `id` 是唯一的引用节点标识，`target` 是项目内独立模块的标识。连线使用引用节点标识，按原模块接口传入材料。
+
+### 1.5 AI 模块文档分工
+
+本体提示词或其引用的方法文件写具体做法。README 写职责、接口、主要流程和失败处理。VALIDATION 写通过条件及核对方式。共享细则处使用链接。
 
 ## 2 常用命令与对话触发
 

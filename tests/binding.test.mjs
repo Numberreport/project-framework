@@ -93,6 +93,37 @@ test('改接口未改连接时，画布读取和执行同时拒绝',()=>fixture(
   await assert.rejects(runProject(root,{text:'x'}),/未定义的接口/);
 }));
 
+test('多层组合各自调用同一模块，计划与执行区分引用节点',()=>fixture(async root=>{
+  const nested = moduleAt(root,'nested','');
+  json(join(nested,'module.json'),{id:'nested',name:'组合',status:'ready'});
+  mkdirSync(join(nested,'modules'));
+  json(join(nested,'connections.json'),{
+    references:[{id:'inner_a',target:'a'}],
+    connections:[edge('$self','inner_a'),edge('inner_a','$self')],
+  });
+  json(join(root,'connections.json'),{
+    references:[{id:'outer_a',target:'a'}],
+    connections:[edge('$self','nested'),edge('nested','outer_a'),edge('outer_a','$self','text','result')],
+  });
+  const calls = [];
+  const plan = executionPlan(root);
+  assert.equal(plan.project.members.find(n=>n.id==='outer_a').reference,'a');
+  assert.equal(plan.project.members.find(n=>n.id==='nested').members[0].id,'inner_a');
+  const result = await runProject(root,{text:'x'},{
+    executeProgram: ({id,referenceId,directory,values}) => {
+      calls.push([id,referenceId,directory,values.text]);
+      return {text:values.text+'A'};
+    },
+  });
+  assert.deepEqual(calls,[
+    ['a','inner_a',join(root,'modules','a'),'x'],
+    ['a','outer_a',join(root,'modules','a'),'xA'],
+  ]);
+  assert.equal(result.outputs.result,'xAA');
+  json(join(nested,'connections.json'),{references:[{id:'inner_a',target:'outer_a'}],connections:[]});
+  assert.throws(()=>executionPlan(root),/引用目标须是项目内的独立模块/);
+}));
+
 test('模块输出不符合接口时，下游不能执行',()=>fixture(async root=>{
   writeFileSync(join(root,'modules/a/run.mjs'),"export const run = () => ({wrong:'x'});");
   await assert.rejects(runProject(root,{text:'x'}),/输出缺少接口/);
