@@ -38,6 +38,8 @@ pf canvas                 # 打开本地画布（查看结构或在草稿中试�
 | `template/` | 新项目骨架（规则、空骨架及项目自检、流程引导、框架反馈三个内置模块） |
 | `examples/` | 参考示例（如 AI 本体示例 `examples/ai_example/`） |
 | `tests/` | 框架自动化测试，运行 `npm test` |
+| `scripts/` | 发版验收脚本，运行 `npm run release:check` |
+| `RELEASE.md` | [发版验收标准](RELEASE.md)与改动分流规则 |
 
 ## 3 程序接入执行与流程引导
 
